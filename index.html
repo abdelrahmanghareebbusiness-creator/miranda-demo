@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIRANDA — Madrid | Restaurante & Bodega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            display: ['Syne', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: 'var(--c-bg)',
+              fg: 'var(--c-fg)',
+              accent: 'var(--c-accent)',
+              border: 'var(--c-border)',
+              panel: 'var(--c-panel)',
+              muted: 'var(--c-muted)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --c-bg: #F5F3EE;
+      --c-fg: #111111;
+      --c-accent: #E63920;
+      --c-border: #D6D2C8;
+      --c-panel: #FFFFFF;
+      --c-muted: #72706A;
+    }
+    [data-theme="midnight"] {
+      --c-bg: #0F1012;
+      --c-fg: #EDECE8;
+      --c-accent: #FF5E36;
+      --c-border: #27282D;
+      --c-panel: #16171B;
+      --c-muted: #8E8F94;
+    }
+    [data-theme="castizo"] {
+      --c-bg: #F0ECE1;
+      --c-fg: #1C1917;
+      --c-accent: #15803D;
+      --c-border: #D5CEBE;
+      --c-panel: #FAF8F4;
+      --c-muted: #78716C;
+    }
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-fg);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+    .swiss-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(0,0,0,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,0.035) 1px, transparent 1px);
+    }
+    [data-theme="midnight"] .swiss-grid {
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    }
+    .border-grid {
+      border-color: var(--c-border);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: var(--c-accent);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white swiss-grid min-h-screen flex flex-col justify-between">
+
+  <!-- Top Progress Bar -->
+  <div id="scroll-bar" class="fixed top-0 left-0 h-[3px] bg-brand-accent z-50 transition-all ease-out duration-75" style="width: 0%"></div>
+
+  <!-- Top Ticker / Meta Coordinate -->
+  <header class="w-full border-b border-grid text-[11px] font-mono uppercase tracking-widest px-4 md:px-8 py-2 bg-brand-bg/90 backdrop-blur sticky top-0 z-40 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+      <span class="inline-flex items-center gap-1.5 text-brand-accent font-bold">
+        <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span> MADRID ES
+      </span>
+      <span class="hidden sm:inline-block text-brand-muted">// C. DE LAS HUERTAS / MALASAÑA</span>
+    </div>
+    <div class="flex items-center space-x-6">
+      <span class="hidden md:inline-block text-brand-muted">TEL: +34 913 69 10 25</span>
+      <!-- Live Theme Switcher -->
+      <div class="flex items-center gap-1 border border-grid px-2 py-0.5 rounded-none bg-brand-panel text-[10px]">
+        <span class="text-brand-muted mr-1">THEME:</span>
+        <button onclick="setTheme('light')" class="hover:text-brand-accent px-1 font-bold">LGT</button>
+        <span class="opacity-30">|</span>
+        <button onclick="setTheme('midnight')" class="hover:text-brand-accent px-1 font-bold">DRK</button>
+        <span class="opacity-30">|</span>
+        <button onclick="setTheme('castizo')" class="hover:text-brand-accent px-1 font-bold">CST</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="w-full border-b border-grid px-4 md:px-8 py-4 flex items-center justify-between bg-brand-panel/80 backdrop-blur z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-brand-fg flex items-center justify-center text-brand-bg font-bold font-mono text-sm">
+        M
+      </div>
+      <div class="leading-none">
+        <span class="font-display font-extrabold tracking-tighter text-xl text-brand-fg block">MIRANDA</span>
+        <span class="font-mono text-[9px] uppercase tracking-widest text-brand-muted">Restaurante Contemporáneo</span>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-wider">
+      <a href="#menu" class="hover:text-brand-accent transition-colors">01 // Carta</a>
+      <a href="#experience" class="hover:text-brand-accent transition-colors">02 // Filosofía</a>
+      <a href="#booking" class="hover:text-brand-accent transition-colors">03 // Reservas</a>
+      <a href="#location" class="hover:text-brand-accent transition-colors">04 // Coordenadas</a>
+    </div>
+    <a href="#booking" class="bg-brand-accent text-white px-5 py-2.5 font-mono text-xs uppercase font-bold tracking-wider hover:opacity-90 active:scale-95 transition-transform flex items-center gap-2">
+      <span>Reservar Mesa</span>
+      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+    </a>
+  </nav>
+
+  <!-- HERO SECTION: Swiss Architectural Layout -->
+  <section class="w-full border-b border-grid">
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[75vh]">
+      
+      <!-- Main Headline Box -->
+      <div class="lg:col-span-8 p-6 md:p-14 lg:p-20 border-b lg:border-b-0 lg:border-r border-grid flex flex-col justify-between relative overflow-hidden bg-brand-bg">
+        <div class="font-mono text-xs text-brand-accent tracking-widest mb-6 uppercase flex items-center gap-2">
+          <span class="h-px w-6 bg-brand-accent inline-block"></span>
+          Edición de Temporada — Otoño / Invierno 2025
+        </div>
+
+        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-black leading-[0.92] tracking-tighter uppercase my-6">
+          Cocina <br />
+          Ibérica <br />
+          <span class="text-transparent" style="-webkit-text-stroke: 2px var(--c-fg);">Sin Máscaras</span>
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-10 border-t border-grid mt-6">
+          <p class="font-sans text-sm md:text-base text-brand-muted leading-relaxed">
+            Ubicado en el epicentro de las letras y la bohemia madrileña. Rediseñamos los clásicos castellanos con técnicas nórdicas de fermentación y fuego directo de encina.
+          </p>
+          <div class="font-mono text-xs space-y-2 text-brand-fg">
+            <div class="flex justify-between py-1 border-b border-grid">
+              <span class="text-brand-muted">ESTADO SALÓN</span>
+              <span class="text-emerald-500 font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> SERVICIO ABIERTO
+              </span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-grid">
+              <span class="text-brand-muted">TURNO NOCHE</span>
+              <span>20:00 — 00:30 h</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-brand-muted">BODEGA NATURAL</span>
+              <span>+180 REFERENCIAS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Side Column: Live Dish Preview & Key Metric -->
+      <div class="lg:col-span-4 flex flex-col justify-between bg-brand-panel">
+        <div class="p-6 md:p-8 border-b border-grid">
+          <div class="flex items-center justify-between font-mono text-[11px] text-brand-muted uppercase mb-4">
+            <span>PLATO ICÓNICO N° 04</span>
+            <span>ESTRELLA DEL MES</span>
+          </div>
+          <div class="relative aspect-[4/3] bg-neutral-900 overflow-hidden group">
+            <img 
+              src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80" 
+              alt="Molleja Glaseada Miranda" 
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4 text-white">
+              <p class="font-mono text-[10px] uppercase text-brand-accent">Parrilla & Salmuera</p>
+              <h3 class="font-display text-lg font-bold uppercase tracking-tight">Molleja de Ternera con Reducción de Oloroso</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 md:p-8 space-y-6">
+          <div class="font-mono text-xs uppercase tracking-widest text-brand-muted">Experiencia del Comensal</div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="border-l-2 border-brand-accent pl-3">
+              <div class="font-display text-3xl font-black">4.8★</div>
+              <div class="font-mono text-[10px] text-brand-muted uppercase mt-1">Guía Local Google</div>
+            </div>
+            <div class="border-l-2 border-brand-fg pl-3">
+              <div class="font-display text-3xl font-black">14</div>
+              <div class="font-mono text-[10px] text-brand-muted uppercase mt-1">Mesas Exclusivas</div>
+            </div>
+          </div>
+          <a href="#booking" class="w-full block text-center py-3 border border-brand-fg hover:bg-brand-fg hover:text-brand-bg transition-colors font-mono text-xs uppercase font-bold tracking-wider">
+            Comprobar Disponibilidad Hoy
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INTERACTIVE CARTA / TASTING EXPLORER (Swiss Tabbed Drawer) -->
+  <section id="menu" class="w-full border-b border-grid bg-brand-bg py-16 md:py-24 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto">
+      
+      <!-- Section Heading Grid -->
+      <div class="border-b border-grid pb-6 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-brand-accent uppercase tracking-widest block mb-2">[ SECCIÓN 01 / PROPUESTA ]</span>
+          <h2 class="font-display text-4xl md:text-6xl font-black tracking-tight uppercase">La Carta & El Menú</h2>
+        </div>
+        <p class="font-sans text-sm text-brand-muted max-w-md">
+          Materias primas recolectadas a diario desde la Sierra de Guadarrama y lonjas de Galicia. Selección actualizada semanalmente.
+        </p>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="flex flex-wrap gap-2 mb-8 font-mono text-xs uppercase">
+        <button onclick="filterMenu('all')" id="btn-all" class="menu-tab-btn active px-4 py-2 border border-brand-fg bg-brand-fg text-brand-bg font-bold transition-all">Todo el Pase (12)</button>
+        <button onclick="filterMenu('entrantes')" id="btn-entrantes" class="menu-tab-btn px-4 py-2 border border-grid bg-brand-panel hover:border-brand-fg transition-all">Entrantes & Fuego</button>
+        <button onclick="filterMenu('principales')" id="btn-principales" class="menu-tab-btn px-4 py-2 border border-grid bg-brand-panel hover:border-brand-fg transition-all">Carnes & Pescas</button>
+        <button onclick="filterMenu('bodega')" id="btn-bodega" class="menu-tab-btn px-4 py-2 border border-grid bg-brand-panel hover:border-brand-fg transition-all">Bodega Singular</button>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border-t border-l border-grid">
+        
+        <!-- Dish 1 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="entrantes">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#01 ENTRANTE</span>
+              <span class="font-bold text-sm">€16.50</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Steak Tartar de Rubia Gallega</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Cortado a cuchillo en el momento, tuétano a la brasa, alcaparrón frito y yema curada en Jerez oloroso.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>MARIDAJE: Garnacha de Gredos</span>
+            <span>SIN GLUTEN</span>
+          </div>
+        </div>
+
+        <!-- Dish 2 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="entrantes">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#02 HUERTA</span>
+              <span class="font-bold text-sm">€14.00</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Puerros Confitados al Carbón</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Cremoso de queso Payoyo curado de Cádiz, ceniza de sarmiento y avellanas tostadas de Reus.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>MARIDAJE: Albillo Real 2021</span>
+            <span>VEGETARIANO</span>
+          </div>
+        </div>
+
+        <!-- Dish 3 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="principales">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#03 PRINCIPAL</span>
+              <span class="font-bold text-sm">€28.00</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Lubina Salvaje a la Madrileña</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Sobre demi-glace de espinas tostadas, tirabeques al soplete y aceite de ajo asado con guindilla fermentada.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>MARIDAJE: Godello sobre Lías</span>
+            <span>CAPTURA SOSTENIBLE</span>
+          </div>
+        </div>
+
+        <!-- Dish 4 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="principales">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#04 BRASA</span>
+              <span class="font-bold text-sm">€32.00</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Lomo Bajo Madurado 45 Días</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Corte seleccionado de vaca vieja de pasto, sal marina de San Pedro del Pinatar y pimientos del piquillo confitados en leña.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>MARIDAJE: Ribera del Duero Reserva</span>
+            <span>ESPECIALIDAD CASA</span>
+          </div>
+        </div>
+
+        <!-- Dish 5 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="bodega">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#05 BODEGA</span>
+              <span class="font-bold text-sm">€42.00</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Comando G — Rozas 1er Cru</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Sierra de Gredos, Madrid. 100% Garnacha de viñedos viejos en altura sobre granito. Expresión pura, mineral y vibrante.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>AÑADA: 2022</span>
+            <span>VINO DE PARCELA</span>
+          </div>
+        </div>
+
+        <!-- Dish 6 -->
+        <div class="menu-item border-r border-b border-grid p-6 bg-brand-panel flex flex-col justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" data-cat="bodega">
+          <div>
+            <div class="flex justify-between items-start font-mono text-xs mb-3">
+              <span class="text-brand-accent font-bold">#06 POSTRE & COPA</span>
+              <span class="font-bold text-sm">€9.50</span>
+            </div>
+            <h3 class="font-display text-xl font-bold uppercase mb-2">Tarta Fluida de Queso Idiazábal</h3>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">
+              Horneada al minuto con corazón fundente, helado de tomillo silvestre y polvo de miel de romero de la Alcarria.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] text-brand-muted border-t border-grid pt-3 flex justify-between">
+            <span>COPA RECOMENDADA: Pedro Ximénez</span>
+            <span>TOP 10 MADRID</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE RESERVATION CALCULATOR & TASTING ESTIMATOR -->
+  <section id="booking" class="w-full border-b border-grid bg-brand-panel py-16 md:py-24 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-5 flex flex-col justify-between pr-0 lg:pr-8">
+          <div>
+            <span class="font-mono text-xs text-brand-accent uppercase tracking-widest block mb-2">[ SECCIÓN 02 / PLANIFICADOR ]</span>
+            <h2 class="font-display text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+              Reserva Tu Mesa Directa
+            </h2>
+            <p class="font-sans text-sm text-brand-muted leading-relaxed mb-6">
+              Sin comisiones de intermediarios. Elige tu pase, número de comensales y maridaje sugerido para obtener una estimación inmediata y confirmar al instante vía WhatsApp o llamada telefónica.
+            </p>
+          </div>
+
+          <div class="border border-grid p-5 bg-brand-bg font-mono text-xs space-y-3">
+            <div class="text-brand-fg font-bold uppercase flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-brand-accent"></i> Política de Reserva
+            </div>
+            <p class="text-brand-muted leading-normal text-[11px]">
+              Garantizamos tu mesa durante 15 minutos de cortesía. Para grupos mayores a 6 personas se requiere menú cerrado acordado previamente.
+            </p>
+            <div class="pt-2 text-[11px] text-brand-fg flex items-center gap-2">
+              <i data-lucide="phone" class="w-3.5 h-3.5 text-brand-accent"></i> Línea directa: +34 913 69 10 25
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Calculator Module -->
+        <div class="lg:col-span-7 border border-grid p-6 md:p-8 bg-brand-bg">
+          <form id="booking-form" onsubmit="event.preventDefault(); submitBooking();" class="space-y-6">
+            
+            <!-- Guest Stepper -->
+            <div>
+              <label class="block font-mono text-xs uppercase tracking-wider mb-2 text-brand-fg flex justify-between">
+                <span>1. Número de Invitados</span>
+                <span id="guest-count-label" class="text-brand-accent font-bold">2 Comensales</span>
+              </label>
+              <div class="grid grid-cols-6 gap-2">
+                <button type="button" onclick="selectGuests(1)" class="guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all">1</button>
+                <button type="button" onclick="selectGuests(2)" class="guest-btn border border-brand-fg bg-brand-fg text-brand-bg py-2 font-mono text-sm active:scale-95 transition-all font-bold">2</button>
+                <button type="button" onclick="selectGuests(3)" class="guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all">3</button>
+                <button type="button" onclick="selectGuests(4)" class="guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all">4</button>
+                <button type="button" onclick="selectGuests(5)" class="guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all">5</button>
+                <button type="button" onclick="selectGuests(6)" class="guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all">6+</button>
+              </div>
+            </div>
+
+            <!-- Experience Choice -->
+            <div>
+              <label class="block font-mono text-xs uppercase tracking-wider mb-2 text-brand-fg">
+                2. Tipo de Experiencia
+              </label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div onclick="selectExperience('ala-carte', 45)" id="exp-ala-carte" class="exp-card border-2 border-brand-accent p-4 cursor-pointer bg-brand-panel transition-all">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="font-display font-bold uppercase text-sm">A la Carta</span>
+                    <span class="font-mono text-xs font-bold">~€45 / pers</span>
+                  </div>
+                  <p class="font-sans text-xs text-brand-muted">Libertad de selección con recomendaciones diarias de temporada.</p>
+                </div>
+
+                <div onclick="selectExperience('degustacion', 68)" id="exp-degustacion" class="exp-card border border-grid p-4 cursor-pointer bg-brand-panel hover:border-brand-fg transition-all">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="font-display font-bold uppercase text-sm">Menú Degustación (7 pases)</span>
+                    <span class="font-mono text-xs font-bold">€68 / pers</span>
+                  </div>
+                  <p class="font-sans text-xs text-brand-muted">Recorrido completo por la cocina creativa de Miranda.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wine Pairing Toggle -->
+            <div class="border-t border-grid pt-4">
+              <label class="flex items-center justify-between cursor-pointer">
+                <div class="pr-4">
+                  <div class="font-mono text-xs uppercase font-bold text-brand-fg">Añadir Maridaje de Bodega (+€32/pers)</div>
+                  <div class="text-xs text-brand-muted font-sans">5 copas de viñedos singulares y vinos naturales seleccionados por sumiller.</div>
+                </div>
+                <input type="checkbox" id="wine-pairing-check" onchange="updateTotal()" class="w-5 h-5 accent-brand-accent cursor-pointer">
+              </label>
+            </div>
+
+            <!-- Date & Time Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-grid pt-4">
+              <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider mb-1 text-brand-muted">Fecha de Reserva</label>
+                <input type="date" id="res-date" required class="w-full bg-brand-panel border border-grid px-3 py-2 text-sm font-mono focus:outline-none focus:border-brand-accent">
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] uppercase tracking-wider mb-1 text-brand-muted">Turno de Servicio</label>
+                <select id="res-time" class="w-full bg-brand-panel border border-grid px-3 py-2 text-sm font-mono focus:outline-none focus:border-brand-accent">
+                  <option value="14:00">Almuerzo — 14:00 h</option>
+                  <option value="15:00">Almuerzo — 15:00 h</option>
+                  <option value="20:30" selected>Cena — 20:30 h</option>
+                  <option value="21:30">Cena — 21:30 h</option>
+                  <option value="22:30">Cena — 22:30 h</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Estimation Box -->
+            <div class="bg-brand-panel border border-grid p-4 flex items-center justify-between font-mono">
+              <div>
+                <span class="text-[10px] uppercase text-brand-muted block">Estimación Total para Mesa</span>
+                <span id="total-estimate" class="text-2xl font-bold text-brand-fg">€90.00</span>
+              </div>
+              <button type="submit" class="bg-brand-accent text-white px-6 py-3 uppercase text-xs font-bold tracking-wider hover:opacity-90 active:scale-95 transition-transform flex items-center gap-2">
+                <span>Confirmar Reserva</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Instant Feedback Notice -->
+            <div id="booking-success" class="hidden p-4 bg-emerald-50 text-emerald-900 border border-emerald-300 font-mono text-xs text-center">
+              ✓ ¡Solicitud registrada con éxito! Te esperamos en Miranda. Te contactaremos por WhatsApp para confirmación definitiva.
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- COORDENADAS / LOCATION & HOURS (Strict Swiss Grid) -->
+  <section id="location" class="w-full border-b border-grid bg-brand-bg">
+    <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-grid">
+      
+      <!-- Box 1: Address & Transport -->
+      <div class="p-8 flex flex-col justify-between">
+        <div>
+          <div class="font-mono text-xs text-brand-accent uppercase tracking-widest mb-3">COORDENADA 01 // UBICACIÓN</div>
+          <h3 class="font-display text-2xl font-bold uppercase mb-2">Calle de las Huertas</h3>
+          <p class="font-sans text-sm text-brand-muted mb-4">
+            En el histórico Barrio de las Letras / Malasaña de Madrid. Rodeado de galerías, teatros y tabernas legendarias.
+          </p>
+        </div>
+        <div class="font-mono text-xs text-brand-fg space-y-1">
+          <div>METRO: Antón Martín (L1) / Sol (L1, L2, L3)</div>
+          <div>PARKING: Plaza Santa Ana (3 min a pie)</div>
+        </div>
+      </div>
+
+      <!-- Box 2: Horarios -->
+      <div class="p-8 flex flex-col justify-between">
+        <div>
+          <div class="font-mono text-xs text-brand-accent uppercase tracking-widest mb-3">COORDENADA 02 // HORARIOS</div>
+          <h3 class="font-display text-2xl font-bold uppercase mb-2">Almuerzo & Cena</h3>
+          <ul class="font-mono text-xs space-y-2 text-brand-muted mt-4">
+            <li class="flex justify-between border-b border-grid pb-1">
+              <span class="text-brand-fg font-medium">MIÉRCOLES — VIERNES</span>
+              <span>13:30 - 16:30 | 20:00 - 00:30</span>
+            </li>
+            <li class="flex justify-between border-b border-grid pb-1">
+              <span class="text-brand-fg font-medium">SÁBADO</span>
+              <span>13:30 - 17:00 | 20:00 - 01:00</span>
+            </li>
+            <li class="flex justify-between border-b border-grid pb-1">
+              <span class="text-brand-fg font-medium">DOMINGO</span>
+              <span>13:30 - 17:30 (Tardeo continuo)</span>
+            </li>
+            <li class="flex justify-between text-brand-accent">
+              <span>LUNES & MARTES</span>
+              <span>Cerrado por descanso</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Box 3: Social & Contact -->
+      <div class="p-8 flex flex-col justify-between bg-brand-panel">
+        <div>
+          <div class="font-mono text-xs text-brand-accent uppercase tracking-widest mb-3">COORDENADA 03 // CONTACTO</div>
+          <h3 class="font-display text-2xl font-bold uppercase mb-2">Teléfono & Eventos</h3>
+          <p class="font-sans text-sm text-brand-muted mb-4">
+            Consultas para eventos corporativos, catas privadas o reservas de sala completa.
+          </p>
+        </div>
+        <div class="space-y-3 font-mono text-xs">
+          <a href="tel:+34913691025" class="block p-3 border border-grid hover:border-brand-accent text-center font-bold tracking-wider uppercase transition-colors">
+            Llamar: +34 913 69 10 25
+          </a>
+          <a href="#booking" class="block p-3 bg-brand-fg text-brand-bg hover:opacity-90 text-center font-bold tracking-wider uppercase transition-opacity">
+            Reservar en Línea
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="w-full border-t border-grid px-4 md:px-8 py-8 font-mono text-xs bg-brand-bg flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <div class="w-3 h-3 bg-brand-accent"></div>
+      <span class="font-bold tracking-wider">MIRANDA RESTAURANTE — MADRID</span>
+      <span class="text-brand-muted">© 2025</span>
+    </div>
+    <div class="text-brand-muted text-[11px] text-center md:text-right">
+      Arquitectura Digital: Swiss Grid • Tipografía Space Grotesk & Syne
+    </div>
+  </footer>
+
+  <!-- CLIENT LOGIC / GSAP & INTERACTIVITY -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Scroll Progress Indicator
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      const bar = document.getElementById('scroll-bar');
+      if (bar) bar.style.width = scrolled + '%';
+    });
+
+    // Theme Switcher
+    function setTheme(themeName) {
+      const body = document.body;
+      if (themeName === 'midnight') {
+        body.setAttribute('data-theme', 'midnight');
+      } else if (themeName === 'castizo') {
+        body.setAttribute('data-theme', 'castizo');
+      } else {
+        body.removeAttribute('data-theme');
+      }
+    }
+
+    // Menu Filter Drawer
+    function filterMenu(cat) {
+      const items = document.querySelectorAll('.menu-item');
+      const buttons = document.querySelectorAll('.menu-tab-btn');
+      
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-brand-fg', 'text-brand-bg', 'border-brand-fg', 'font-bold');
+        btn.classList.add('border-grid', 'bg-brand-panel');
+      });
+
+      const activeBtn = document.getElementById('btn-' + cat);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-grid', 'bg-brand-panel');
+        activeBtn.classList.add('bg-brand-fg', 'text-brand-bg', 'border-brand-fg', 'font-bold');
+      }
+
+      items.forEach(item => {
+        if (cat === 'all' || item.getAttribute('data-cat') === cat) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    // Reservation Estimator State
+    let state = {
+      guests: 2,
+      expPrice: 45,
+      hasWine: false
+    };
+
+    function selectGuests(num) {
+      state.guests = num;
+      document.getElementById('guest-count-label').innerText = num + (num === 1 ? ' Comensal' : ' Comensales');
+      
+      const btns = document.querySelectorAll('.guest-btn');
+      btns.forEach((b, idx) => {
+        if (idx === (num - 1) || (num >= 6 && idx === 5)) {
+          b.className = 'guest-btn border border-brand-fg bg-brand-fg text-brand-bg py-2 font-mono text-sm active:scale-95 transition-all font-bold';
+        } else {
+          b.className = 'guest-btn border border-grid py-2 font-mono text-sm hover:border-brand-fg active:scale-95 transition-all';
+        }
+      });
+      updateTotal();
+    }
+
+    function selectExperience(type, price) {
+      state.expPrice = price;
+      const cardAlaCarte = document.getElementById('exp-ala-carte');
+      const cardDegustacion = document.getElementById('exp-degustacion');
+
+      if (type === 'ala-carte') {
+        cardAlaCarte.className = 'exp-card border-2 border-brand-accent p-4 cursor-pointer bg-brand-panel transition-all';
+        cardDegustacion.className = 'exp-card border border-grid p-4 cursor-pointer bg-brand-panel hover:border-brand-fg transition-all';
+      } else {
+        cardDegustacion.className = 'exp-card border-2 border-brand-accent p-4 cursor-pointer bg-brand-panel transition-all';
+        cardAlaCarte.className = 'exp-card border border-grid p-4 cursor-pointer bg-brand-panel hover:border-brand-fg transition-all';
+      }
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const wineCheck = document.getElementById('wine-pairing-check');
+      state.hasWine = wineCheck.checked;
+      const wineCostPerPerson = state.hasWine ? 32 : 0;
+      const total = state.guests * (state.expPrice + wineCostPerPerson);
+      document.getElementById('total-estimate').innerText = '€' + total.toFixed(2);
+    }
+
+    function submitBooking() {
+      const successMsg = document.getElementById('booking-success');
+      successMsg.classList.remove('hidden');
+      setTimeout(() => {
+        const phone = '34913691025';
+        const date = document.getElementById('res-date').value || 'Hoy';
+        const time = document.getElementById('res-time').value;
+        const text = encodeURIComponent(`Hola Miranda, me gustaría confirmar una reserva para ${state.guests} personas el ${date} a las ${time}. (Estimación: ${document.getElementById('total-estimate').innerText})`);
+        window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+      }, 1200);
+    }
+
+    // Set today's date default in datepicker
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('res-date');
+      if (dateInput) dateInput.value = today;
+    });
+  </script>
+</body>
+</html>
