@@ -1,0 +1,46 @@
+{
+  "brand_name": "Miranda",
+  "repo_name": "miranda-demo",
+  "demo_url": "https://abdelrahmanghareebbusiness-creator.github.io/miranda-demo/",
+  "whatsapp_link": "https://wa.me/34913691025?text=Hola%20team%20Miranda%20%E2%80%94%0A%0AWhile%20diners%20in%20Huertas%20rave%20about%20your%20kitchen%2C%20your%20online%20presence%20doesn%27t%20reflect%20the%20high%20standard%20of%20your%20tables.%20You%27re%20losing%20private%20dining%20bookings%20and%20international%20foodies%20to%20spots%20with%20seamless%20booking%20flows.%0A%0AWe%20designed%20an%20architectural%2C%20interactive%20web%20concept%20tailored%20specifically%20for%20Miranda%20Madrid%3A%0Ahttps%3A//abdelrahmanghareebbusiness-creator.github.io/miranda-demo/%0A%0ACould%20we%20transfer%20this%20custom%20experience%20to%20your%20own%20domain%20this%20week%3F",
+  "email_link": "",
+  "dossier": {
+    "lead": {
+      "name": "Miranda",
+      "region": "Malasana, Madrid, Spain",
+      "category": "restaurant",
+      "address": "Calle de las Huertas, Malasana, Madrid, Spain",
+      "phone": "+34913691025",
+      "email": "",
+      "opening_hours": "",
+      "instagram": "",
+      "facebook": "",
+      "youtube": "",
+      "notes": ""
+    },
+    "demo_url": "https://abdelrahmanghareebbusiness-creator.github.io/miranda-demo/",
+    "creative_concept": {
+      "name": "Minimalist Swiss Grid",
+      "direction": "Ultra-clean architectural layout with razor-sharp dividers, bold typographic rhythm, and fluid interactive drawers.",
+      "motion": "Precision ease-out glides + scroll momentum bar + interactive live preview panel."
+    },
+    "social_snapshots": [],
+    "ig_candidates": [],
+    "ig_extra_info": {}
+  },
+  "creative_concept": {
+    "name": "Minimalist Swiss Grid",
+    "direction": "Ultra-clean architectural layout with razor-sharp dividers, bold typographic rhythm, and fluid interactive drawers.",
+    "motion": "Precision ease-out glides + scroll momentum bar + interactive live preview panel."
+  },
+  "brand_vibe": "Ultra-clean Madrid culinary modernism meets strict International Typographic Style: monospaced data tags, architectural hairline grids, deep Iberian charcoal, and vibrant Vermilion accents.",
+  "color_palette": {
+    "primary": "#121214",
+    "secondary": "#EAE8E3",
+    "accent": "#E63920",
+    "bg": "#F5F3EF",
+    "text": "#111111"
+  },
+  "svg_logo": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 36' fill='none'><rect x='0' y='0' width='36' height='36' fill='currentColor'/><circle cx='18' cy='18' r='7' fill='#E63920'/><text x='48' y='25' font-family='monospace' font-weight='700' font-size='20' letter-spacing='0.18em' fill='currentColor'>MIRANDA</text></svg>",
+  "revisions": []
+}
